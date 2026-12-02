@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>AB-01 / AUDIO RESPONSE PROTOTYPE 01</title>
+<style>
+:root{color-scheme:dark;--amber:#ffc342;--muted:#a4a49d;--line:#34332c;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#080909;color:#efeee7}*{box-sizing:border-box}body{margin:0;padding:32px max(24px,env(safe-area-inset-right)) 22px max(24px,env(safe-area-inset-left));max-width:1440px;margin-inline:auto}header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}small,.eyebrow{font-size:10px;letter-spacing:.18em;color:var(--muted)}h1{font-size:clamp(19px,3.5vw,32px);font-weight:500;letter-spacing:.04em;margin:10px 0 6px}header p{margin:0;color:var(--muted);font-size:12px}.badge{color:var(--amber);border:1px solid #554622;padding:8px 12px;font-size:10px;white-space:nowrap;letter-spacing:.12em}.workspace{margin-top:28px;border:1px solid var(--line);background:#000;position:relative;border-radius:18px;overflow:hidden}.readout{position:absolute;top:18px;left:22px;right:22px;display:flex;justify-content:space-between;font-size:10px;color:#888b80;letter-spacing:.12em;pointer-events:none}.readout b{color:var(--amber);font-weight:500}canvas{display:block;width:100%;height:clamp(230px,47vh,540px);touch-action:none}.caption{position:absolute;bottom:17px;left:22px;font-size:10px;letter-spacing:.18em;color:#77796f;pointer-events:none}.live{position:absolute;right:22px;bottom:17px;font-size:11px;color:var(--amber)}.controls{display:grid;grid-template-columns:1fr auto;gap:18px;margin-top:22px}.group-label{font-size:10px;color:var(--muted);letter-spacing:.15em;margin-bottom:10px}.expressions,.tools{display:flex;gap:7px;flex-wrap:wrap}button,select{font:inherit;font-size:12px;color:#c9c9c1;background:#121413;border:1px solid var(--line);border-radius:7px;padding:11px 15px;cursor:pointer}button:hover,select:hover{border-color:#89703b}button[aria-pressed=true]{color:var(--amber);border-color:var(--amber);background:#292211}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:3px}.tools button{min-width:66px}.state-row{display:flex;align-items:center;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line);flex-wrap:wrap}.state-row label{font-size:11px;color:var(--muted)}.state-row select{padding:8px 12px}.hint{font-size:11px;color:var(--muted);margin-left:auto}footer{display:flex;justify-content:space-between;gap:16px;margin-top:24px;font-size:10px;color:#85877d;line-height:1.8}details{margin-top:18px;font-size:12px;color:var(--muted);line-height:1.8}summary{cursor:pointer}#notice{color:var(--amber);min-height:1.5em;font-size:12px;margin:8px 0}body.stage{padding:0;max-width:none;background:#000}body.stage header,body.stage .controls,body.stage .state-row,body.stage footer,body.stage details,body.stage #notice{display:none}body.stage .workspace{margin:0;border:0;border-radius:0;height:100dvh}body.stage canvas{height:100dvh}body.stage .readout,body.stage .caption,body.stage .live{display:none}#exitStage{display:none;position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));background:#191a16cc;z-index:3}body.stage #exitStage{display:block} @media(max-width:700px){body{padding:20px 16px}header .badge{padding:6px;font-size:8px}.controls{grid-template-columns:1fr}.hint{margin-left:0;width:100%}footer{flex-direction:column;gap:4px}.workspace{margin-top:20px}button{padding:11px 13px}}@media(orientation:landscape) and (max-height:520px){body{padding-top:14px}header h1{font-size:19px}header p{display:none}.workspace{margin-top:15px}canvas{height:48vh}.controls{margin-top:12px;grid-template-columns:1fr auto;gap:10px}.group-label{margin-bottom:6px}button{padding:8px 10px}.state-row{margin-top:12px;padding-top:12px}footer{margin-top:12px}}
+.audio-panel{margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:12px;background:#101210}
+.audio-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.audio-head h2{margin:0 auto 0 0;font-size:16px;font-weight:550}
+.audio-head button,.audio-settings label{font-size:14px}
+.audio-status{margin:10px 0;color:var(--muted);font-size:14px}
+.audio-meter{display:flex;align-items:center;gap:12px;font-size:14px}
+.audio-meter progress{flex:1;min-width:0;height:12px;accent-color:var(--amber)}
+.audio-meter output{min-width:7.5ch;text-align:right;font-variant-numeric:tabular-nums;color:var(--amber)}
+.audio-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px 20px;margin-top:14px}
+.audio-settings label{display:grid;grid-template-columns:1fr auto;gap:5px;color:var(--muted)}
+.audio-settings input{grid-column:1/-1;width:100%;margin:0;min-height:24px;accent-color:var(--amber)}
+.audio-settings output{color:var(--amber);font-variant-numeric:tabular-nums}
+body.stage .audio-panel{display:none}
+</style>
+<header><div><div class="eyebrow">PAIR-02 / ROBOTICS DIVISION</div><h1>AUDIO RESPONSE PROTOTYPE 01</h1><p>ASHLEY BOT</p></div><div class="badge">AB-01 / VERSION 0.2</div></header>
+<main>
+<section class="workspace" aria-label="AB-01 表情ディスプレイ"><div class="readout"><span>EXPRESSION ENGINE <b>● ACTIVE</b></span><span id="modeReadout">MANUAL</span></div><canvas id="eyes" role="img" aria-label="通常の表情。山吹色のふたつの目"></canvas><span class="caption">AB-01 / LOCAL EYES ENGINE</span><span class="live" id="expressionReadout" aria-live="polite">通常</span></section>
+<div class="controls"><div><div class="group-label">01 / EXPRESSION</div><div class="expressions" id="expressions"></div></div><div><div class="group-label">02 / CONTROL</div><div class="tools"><button id="auto" aria-pressed="false">自動</button><button id="blink">まばたき</button><button id="stage">全画面</button></div></div></div>
+<div class="state-row"><label for="state">会話状態のデモ</label><select id="state"><option value="idle">待機 / IDLE</option><option value="listening">聞き取り / LISTENING</option><option value="thinking">思考 / THINKING</option><option value="speaking">発話 / SPEAKING</option><option value="sleeping">休息 / SLEEPING</option></select><button id="reset">リセット</button><span class="hint">1–7 表情 / A 自動 / B まばたき / F 全画面 · 画面をなぞると視線が追います</span></div>
+<section class="audio-panel" aria-labelledby="audioTitle">
+  <div class="audio-head">
+    <h2 id="audioTitle">音声反応</h2>
+    <button id="micStart" type="button" aria-pressed="false">マイク開始</button>
+    <button id="micStop" type="button" disabled>停止して従来モードへ</button>
+  </div>
+  <p class="audio-status" id="micStatus" role="status">従来モード · マイク停止中</p>
+  <div class="audio-meter">
+    <label for="micMeter">入力音量</label>
+    <progress id="micMeter" max="80" value="0"></progress>
+    <output id="micLevel" aria-hidden="true">— dBFS</output>
+  </div>
+  <div class="audio-settings">
+    <label for="micSensitivity">感度 <output id="micSensitivityValue">50</output>
+      <input id="micSensitivity" type="range" min="0" max="100" value="50">
+    </label>
+    <label for="micGate">雑音しきい値 <output id="micGateValue">−48 dBFS</output>
+      <input id="micGate" type="range" min="-70" max="-25" value="-48">
+    </label>
+    <label for="micInterval">反応間隔 <output id="micIntervalValue">0.9 秒</output>
+      <input id="micInterval" type="range" min="350" max="3000" step="50" value="900">
+    </label>
+  </div>
+</section>
+<p id="notice" role="status"></p>
+<details><summary>操作とマイクの利用条件</summary><p>マイクは「マイク開始」を押して、ブラウザで許可したときだけ使います。音量を端末内で測定します。録音保存・外部送信・有料APIの利用はありません。AndroidはChromeで直接開き、Chromeアプリとサイトのマイク権限を確認してください。</p><p>画面を横向きにして「全画面」を選べます。全画面に対応しない環境ではページ内の目だけ表示に切り替わります。「戻る」または Esc で解除します。「動きを減らす」設定時は従来モードの自動巡回・視線・まばたきを停止します。</p><p>公開JSインターフェースは window.AB01。Android実機と実時間15分の連続動作は未検証です。</p></details>
+</main><footer><span>PAIR-02 / ROBOTICS DIVISION</span><span>OFFLINE PROTOTYPE · スマホ・タブレット実機未検証</span></footer><button id="exitStage">戻る ↗</button>
+<script>
+'use strict';
+(() => {
+const $ = id => document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const finite=(v,name)=>{if(typeof v!=='number'||!Number.isFinite(v))throw new TypeError(name+' must be finite');return v;};
+// Contours: width, height, corner radius, slope, smile arch, vertical offset.
+const EXPRESSIONS=Object.freeze({
+ neutral:{label:'通常',eyes:[[116,150,43,0,0,0],[116,150,43,0,0,0]]},
+ happy:{label:'喜び',eyes:[[128,28,8,0,70,10],[128,28,8,0,70,10]]},
+ sad:{label:'悲しみ',eyes:[[118,110,36,-25,0,15],[118,110,36,25,0,15]]},
+ angry:{label:'怒り',eyes:[[128,100,25,35,0,0],[128,100,25,-35,0,0]]},
+ surprised:{label:'驚き',eyes:[[112,190,54,0,0,-6],[112,190,54,0,0,-6]]},
+ sleepy:{label:'眠気',eyes:[[130,42,20,0,0,24],[130,42,20,0,0,24]]},
+ curious:{label:'好奇心',eyes:[[106,165,42,-8,0,-16],[124,120,40,-8,0,6]]}
+});
+const keys=Object.keys(EXPRESSIONS), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+// State Manager owns a serializable state; all changes notify subscribers.
+class StateManager {
+ constructor(){this.value={expression:'neutral',mode:'manual',state:'idle',gaze:{x:0,y:0},level:0,paused:false};this.listeners=new Set();}
+ get(){return JSON.parse(JSON.stringify(this.value));}
+ patch(values){Object.assign(this.value,values);const s=this.get();this.listeners.forEach(fn=>fn(s));window.dispatchEvent(new CustomEvent('ab01:change',{detail:s}));return s;}
+ subscribe(fn){this.listeners.add(fn);return()=>this.listeners.delete(fn);}
+}
+// Eyes Engine only draws geometry and interpolates; no input or conversation logic.
+class EyesEngine {
+ constructor(canvas){this.canvas=canvas;this.ctx=canvas.getContext('2d');if(!this.ctx)throw Error('Canvas 2D unavailable');this.current=EXPRESSIONS.neutral.eyes.map(x=>x.slice());this.gaze={x:0,y:0};this.blinkStart=-Infinity;this.blinks=0;this.frames=0;this.last=0;this.raf=0;this.running=false;this.resize();this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(canvas);}
+ resize(){const r=this.canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);this.canvas.width=Math.round(r.width*d);this.canvas.height=Math.round(r.height*d);}
+ blink(now){this.blinkStart=now;this.blinks++;}
+ start(tick){if(this.running)return;this.running=true;this.last=0;const frame=now=>{if(!this.running)return;const dt=this.last?Math.min((now-this.last)/1000,.05):.016;this.last=now;tick(now,dt);this.raf=requestAnimationFrame(frame);};this.raf=requestAnimationFrame(frame);}
+ stop(){this.running=false;cancelAnimationFrame(this.raf);this.last=0;}
+ draw(now,dt,s){const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height;ctx.clearRect(0,0,w,h);const scale=Math.min(w/1000,h/460);ctx.save();ctx.translate(w/2,h/2);ctx.scale(scale,scale);const a=reduced.matches?1:1-Math.exp(-dt/0.16);const target=EXPRESSIONS[s.expression].eyes;this.gaze.x+=(s.gaze.x-this.gaze.x)*a;this.gaze.y+=(s.gaze.y-this.gaze.y)*a;const t=(now-this.blinkStart)/180;const blink=t>=0&&t<1?Math.max(.025,1-Math.sin(Math.PI*t)**2):1;const breath=reduced.matches?0:Math.sin(now/1800)*2;const voice=s.state==='speaking'?s.level*8*Math.sin(now/95):0;ctx.fillStyle='#ffc342';
+ target.forEach((eye,i)=>{const p=this.current[i];p.forEach((v,j)=>p[j]+=(eye[j]-v)*a);const [ew,eh,r,slope,arch,offset]=p;ctx.save();ctx.translate((i?165:-165)+this.gaze.x*32,offset+this.gaze.y*20+breath+voice);ctx.scale(1,blink);ctx.beginPath();ctx.moveTo(-ew/2+r,-eh/2-slope/2);ctx.quadraticCurveTo(0,-eh/2-arch,ew/2-r,-eh/2+slope/2);ctx.quadraticCurveTo(ew/2,-eh/2+slope/2,ew/2,-eh/2+r+slope/2);ctx.lineTo(ew/2,eh/2-r+slope/2);ctx.quadraticCurveTo(ew/2,eh/2+slope/2,ew/2-r,eh/2+slope/2);ctx.quadraticCurveTo(0,eh/2-arch,-ew/2+r,eh/2-slope/2);ctx.quadraticCurveTo(-ew/2,eh/2-slope/2,-ew/2,eh/2-r-slope/2);ctx.lineTo(-ew/2,-eh/2+r-slope/2);ctx.quadraticCurveTo(-ew/2,-eh/2-slope/2,-ew/2+r,-eh/2-slope/2);ctx.closePath();ctx.fill();ctx.restore();});ctx.restore();this.frames++;}
+}
+// Expression Controller resolves autonomous timing and state-to-expression mappings.
+class ExpressionController {
+ constructor(store,engine){this.store=store;this.engine=engine;this.nextBlink=0;this.nextGaze=0;this.nextExpression=0;this.gazeUntil=0;this.sequence=0;}
+ reschedule(now){this.nextBlink=now+2400+Math.random()*3300;this.nextGaze=now+1300+Math.random()*2300;this.nextExpression=now+4500;}
+ expression(name){if(!keys.includes(name))throw new RangeError('Unknown expression: '+name);return this.store.patch({expression:name,mode:'manual'});}
+ mode(mode){if(!['manual','auto'].includes(mode))throw new RangeError('Unknown mode');this.nextExpression=performance.now()+4500;return this.store.patch({mode});}
+ gaze(x,y,holdMs=2500){finite(x,'x');finite(y,'y');finite(holdMs,'holdMs');this.gazeUntil=performance.now()+clamp(holdMs,0,60000);return this.store.patch({gaze:{x:clamp(x,-1,1),y:clamp(y,-1,1)}});}
+ state(name){const mapping={idle:'neutral',listening:'curious',thinking:'curious',speaking:'happy',sleeping:'sleepy'};if(!Object.hasOwn(mapping,name))throw new RangeError('Unknown state');return this.store.patch({state:name,expression:mapping[name],mode:'manual',level:0});}
+ tick(now,dt){const s=this.store.value;if(!reduced.matches){if(now>=this.nextBlink){this.engine.blink(now);this.nextBlink=now+2600+Math.random()*3600;}if(now>=this.nextGaze&&now>=this.gazeUntil){this.store.patch({gaze:{x:(Math.random()-.5)*1.2,y:(Math.random()-.5)*.65}});this.nextGaze=now+1600+Math.random()*3000;}if(s.mode==='auto'&&now>=this.nextExpression){this.store.patch({expression:keys[++this.sequence%keys.length]});this.nextExpression=now+4500+Math.random()*1500;}}this.engine.draw(now,dt,this.store.value);}
+}
+// Input Adapter handles the same commands from the UI, audio reactions, and future adapters.
+class InputAdapter {
+ constructor(store,controller,engine){this.store=store;this.controller=controller;this.engine=engine;}
+ dispatch(message){if(!message||typeof message!=='object')throw new TypeError('Command object required');const m=message;switch(m.type){case 'expression':return this.controller.expression(m.value);case 'state':return this.controller.state(m.value);case 'mode':return this.controller.mode(m.value);case 'gaze':return this.controller.gaze(m.x,m.y,m.holdMs);case 'level':return this.store.patch({level:clamp(finite(m.value,'level'),0,1)});case 'blink':this.engine.blink(performance.now());return this.store.get();default:throw new RangeError('Unknown command type');}}
+}
+const store=new StateManager(),engine=new EyesEngine($('eyes')),controller=new ExpressionController(store,engine),input=new InputAdapter(store,controller,engine);
+const tick=(n,d)=>controller.tick(n,d);
+function syncRun(){if(document.hidden||store.value.paused){engine.stop();}else{controller.reschedule(performance.now());engine.start(tick);}}
+const api=Object.freeze({version:'0.2.0',expressions:Object.freeze(keys.slice()),states:Object.freeze(['idle','listening','thinking','speaking','sleeping']),dispatch:m=>input.dispatch(m),setExpression:value=>input.dispatch({type:'expression',value}),setState:value=>input.dispatch({type:'state',value}),setMode:value=>input.dispatch({type:'mode',value}),setGaze:(x,y,holdMs=2500)=>input.dispatch({type:'gaze',x,y,holdMs}),setLevel:value=>input.dispatch({type:'level',value}),blink:()=>input.dispatch({type:'blink'}),getState:()=>store.get(),subscribe:fn=>{if(typeof fn!=='function')throw new TypeError('Listener required');return store.subscribe(fn);},pause:()=>{store.patch({paused:true});syncRun();},resume:()=>{store.patch({paused:false});syncRun();},reset:()=>{window.dispatchEvent(new CustomEvent('ab01:reset'));controller.sequence=0;controller.gazeUntil=0;store.patch({expression:'neutral',mode:'manual',state:'idle',gaze:{x:0,y:0},level:0,paused:false});syncRun();},getDiagnostics:()=>({frames:engine.frames,blinks:engine.blinks,running:engine.running,reducedMotion:reduced.matches,visibility:document.visibilityState})});
+Object.defineProperty(window,'AB01',{value:api,writable:false,configurable:false});
+keys.forEach((key,i)=>{const b=document.createElement('button');b.textContent=EXPRESSIONS[key].label;b.title=(i+1)+' / '+key;b.dataset.expression=key;b.onclick=()=>api.setExpression(key);$('expressions').append(b);});
+function renderUI(s){document.querySelectorAll('[data-expression]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.expression===s.expression)));$('auto').setAttribute('aria-pressed',String(s.mode==='auto'));$('modeReadout').textContent=$('modeReadout').dataset.audio==='true'?'AUDIO':s.mode.toUpperCase();$('expressionReadout').textContent=EXPRESSIONS[s.expression].label;$('eyes').setAttribute('aria-label',EXPRESSIONS[s.expression].label+'の表情。山吹色のふたつの目');$('state').value=s.state;}
+store.subscribe(renderUI);renderUI(store.get());
+$('auto').onclick=()=>api.setMode(store.value.mode==='auto'?'manual':'auto');$('blink').onclick=()=>api.blink();$('state').onchange=e=>api.setState(e.target.value);$('reset').onclick=()=>api.reset();
+$('eyes').addEventListener('pointermove',e=>{const r=engine.canvas.getBoundingClientRect();api.setGaze((e.clientX-r.left)/r.width*2-1,(e.clientY-r.top)/r.height*2-1,3000);});
+$('eyes').addEventListener('pointerleave',()=>api.setGaze(0,0,1000));
+async function exitStage(){try{if(document.fullscreenElement)await document.exitFullscreen();}catch{}document.body.classList.remove('stage');engine.resize();}
+async function enterStage(){document.body.classList.add('stage');try{if(!document.documentElement.requestFullscreen)throw Error();await document.documentElement.requestFullscreen();$('notice').textContent='';}catch{$('notice').textContent='全画面APIを利用できないため、ページ内の目だけ表示にしています。';}engine.resize();}
+$('stage').onclick=enterStage;$('exitStage').onclick=exitStage;
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('stage');engine.resize();});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)||e.repeat)return;const k=e.key.toLowerCase();if(keys[Number(k)-1])api.setExpression(keys[Number(k)-1]);else if(k==='a')$('auto').click();else if(k==='b')api.blink();else if(k==='f')document.body.classList.contains('stage')?exitStage():enterStage();else if(k==='escape')exitStage();});
+document.addEventListener('visibilitychange',syncRun);reduced.addEventListener('change',()=>{api.setGaze(0,0,0);controller.reschedule(performance.now());});syncRun();
+})();
+</script>
+<script>
+'use strict';
+(() => {
+  const byId = id => document.getElementById(id);
+  const api = window.AB01;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const status = byId('micStatus');
+  const startButton = byId('micStart');
+  const stopButton = byId('micStop');
+  const meter = byId('micMeter');
+  const levelOutput = byId('micLevel');
+  const sensitivity = byId('micSensitivity');
+  const noiseGate = byId('micGate');
+  const interval = byId('micInterval');
+  const floorDb = -80;
+  const classicStatus = '従来モード · マイク停止中';
+
+  function measureDb(samples) {
+    let squares = 0;
+    for (const sample of samples) squares += sample * sample;
+    const rms = Math.sqrt(squares / samples.length);
+    return Math.max(floorDb, Math.min(0, 20 * Math.log10(rms)));
+  }
+
+  class AudioReaction {
+    previousDb = null;
+    activeSince = null;
+    quietSince = null;
+    lastReactionAt = -Infinity;
+    lastExpression = 'neutral';
+
+    update(db, now, gate, cooldown) {
+      const aboveGate = db >= gate;
+      const sudden = this.previousDb !== null &&
+        this.previousDb < gate + 6 && db >= gate + 8 && db - this.previousDb >= 14;
+      this.previousDb = db;
+
+      if (aboveGate) {
+        this.quietSince = null;
+        this.activeSince ??= now;
+      } else {
+        this.activeSince = null;
+        this.quietSince ??= now;
+      }
+
+      let expression;
+      if (sudden) expression = 'surprised';
+      else if (aboveGate && now - this.activeSince >= 260) {
+        expression = db >= Math.max(gate + 14, -27) ? 'happy' : 'curious';
+      } else if (!aboveGate && now - this.quietSince >= 700) expression = 'neutral';
+
+      if (!expression || expression === this.lastExpression ||
+          now - this.lastReactionAt < cooldown) return null;
+
+      this.lastExpression = expression;
+      this.lastReactionAt = now;
+      return expression;
+    }
+  }
+
+  function updateSettings() {
+    byId('micSensitivityValue').textContent = sensitivity.value;
+    byId('micGateValue').textContent = noiseGate.value + ' dBFS';
+    byId('micIntervalValue').textContent = Number(interval.value) / 1000 + ' 秒';
+  }
+
+  function renderMeter(db) {
+    meter.value = db === null ? 0 : db - floorDb;
+    meter.setAttribute('aria-valuetext', db === null ? 'マイク停止中' : Math.round(db) + ' dBFS');
+    levelOutput.textContent = (db === null ? '—' : Math.round(db)) + ' dBFS';
+  }
+
+  function renderStatus(phase, message) {
+    startButton.disabled = phase !== 'off';
+    startButton.setAttribute('aria-pressed', String(phase === 'running'));
+    stopButton.disabled = phase === 'off';
+    status.textContent = message;
+    const modeReadout = byId('modeReadout');
+    modeReadout.dataset.audio = String(phase === 'running');
+    modeReadout.textContent = phase === 'running' ? 'AUDIO' : api.getState().mode.toUpperCase();
+  }
+
+  function microphoneProblem() {
+    if (!window.isSecureContext) return 'マイクには安全な接続が必要です。Androidでは信頼されたHTTPSページをChromeで直接開いてください。';
+    if (!navigator.mediaDevices?.getUserMedia) return 'この開き方ではマイクが利用できません。Chromeで直接開いてください。';
+    if (!(window.AudioContext || window.webkitAudioContext)) return 'このブラウザは音量測定に対応していません。';
+    if (document.hidden) return 'このページを前面に表示してからマイクを開始してください。';
+    return '';
+  }
+
+  function microphoneError(error) {
+    if (error.name === 'NotAllowedError' || error.name === 'SecurityError') {
+      return 'マイクの許可が得られませんでした。ブラウザと端末のマイク権限を確認してください。';
+    }
+    if (error.name === 'NotFoundError') return '利用できるマイクが見つかりませんでした。';
+    if (error.name === 'NotReadableError' || error.name === 'AbortError') {
+      return 'マイクを読み取れませんでした。使用中のアプリや端末の接続を確認してください。';
+    }
+    return '音量測定を開始・継続できませんでした。もう一度マイクを開始してください。';
+  }
+
+  let current = null;
+  // getUserMedia can resolve after the user has already stopped or left the page.
+  function releaseTracks(stream) {
+    for (const track of stream?.getTracks() ?? []) track.stop();
+  }
+
+  function stop(message = classicStatus) {
+    const session = current;
+    current = null;
+    if (session) {
+      clearInterval(session.timer);
+      window.clearTimeout(session.resumeTimer);
+      session.cancelResume?.();
+      releaseTracks(session.stream);
+      session.source?.disconnect();
+      session.filter?.disconnect();
+      if (session.context?.state !== 'closed') session.context?.close().catch(() => {});
+    }
+    renderMeter(null);
+    renderStatus('off', message);
+  }
+
+  function sample(session) {
+    if (current !== session) return;
+    try {
+      if (session.context.state !== 'running') throw new Error('Audio context interrupted');
+      session.analyser.getFloatTimeDomainData(session.samples);
+      const db = measureDb(session.samples);
+      renderMeter(db);
+      if (motion.matches) return;
+      const effectiveGate = Number(noiseGate.value) - (Number(sensitivity.value) - 50) * 0.24;
+      const expression = session.reaction.update(db, performance.now(), effectiveGate, Number(interval.value));
+      if (expression) api.dispatch({type:'expression', value:expression});
+    } catch (error) {
+      stop(microphoneError(error));
+    }
+  }
+
+  async function start() {
+    if (current) return;
+    const problem = microphoneProblem();
+    if (problem) {
+      stop(problem);
+      return;
+    }
+
+    const session = {reaction: new AudioReaction()};
+    current = session;
+    renderStatus('pending', 'マイクの許可を待っています。');
+
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      session.context = new AudioContext();
+      const resumed = session.context.resume().then(() => true, () => false);
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { noiseSuppression: true, autoGainControl: false, echoCancellation: false, channelCount: 1 },
+        video: false
+      });
+      if (current !== session) {
+        releaseTracks(stream);
+        return;
+      }
+      session.stream = stream;
+      const tracks = stream.getAudioTracks();
+      if (!tracks.length || tracks.some(track => track.readyState === 'ended')) throw new Error('No active audio track');
+      for (const track of tracks) {
+        track.addEventListener('ended', () => {
+          if (current === session) stop('マイクの接続が切れました。従来モードに戻りました。');
+        }, {once:true});
+      }
+
+      const resumeLimit = new Promise(resolve => {
+        session.cancelResume = () => resolve(false);
+        session.resumeTimer = window.setTimeout(session.cancelResume, 2500);
+      });
+      const running = await Promise.race([resumed, resumeLimit]);
+      window.clearTimeout(session.resumeTimer);
+      if (current !== session) return;
+      if (!running || session.context.state !== 'running') throw new Error('Audio context suspended');
+
+      session.source = session.context.createMediaStreamSource(stream);
+      session.filter = session.context.createBiquadFilter();
+      session.filter.type = 'highpass';
+      session.filter.frequency.value = 80;
+      session.analyser = session.context.createAnalyser();
+      session.analyser.fftSize = 2048;
+      session.samples = new Float32Array(session.analyser.fftSize);
+      session.source.connect(session.filter);
+      session.filter.connect(session.analyser);
+
+      api.setMode('manual');
+      api.resume();
+      renderStatus('running', '音声反応モード · マイク使用中');
+      session.timer = setInterval(() => sample(session), 32);
+      sample(session);
+    } catch (error) {
+      if (current === session) stop(microphoneError(error));
+    }
+  }
+
+  for (const slider of [sensitivity, noiseGate, interval]) {
+    slider.addEventListener('input', updateSettings);
+  }
+  updateSettings();
+  startButton.addEventListener('click', start);
+  stopButton.addEventListener('click', () => stop());
+  window.addEventListener('ab01:reset', () => stop());
+  window.addEventListener('pagehide', () => stop());
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && current) stop('画面が非表示になったためマイクを停止しました。');
+  });
+  let previousState = api.getState();
+  api.subscribe(state => {
+    const enteredAuto = state.mode === 'auto' && previousState.mode !== 'auto';
+    const paused = state.paused && !previousState.paused;
+    previousState = state;
+    if (current && (enteredAuto || paused)) stop();
+  });
+  motion.addEventListener('change', () => {
+    if (current) current.reaction = new AudioReaction();
+  });
+})();
+</script>
+</html>
